@@ -23,14 +23,15 @@ from collections import Counter
 sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
 # Person A imports
-from core.pairing import SimulationConfig, run_multiple_seeds
-from rules.base_rules import majority_rule, get_base_rule_a
-from rules.new_rules import hysteresis_rule, get_new_rule_a
+from src.core.pairing import SimulationConfig, run_multiple_seeds
+from src.rules.base_rules import majority_rule, get_base_rule_a
+from src.rules.new_rules import hysteresis_rule, get_new_rule_a
 
 # Person B imports
-from core.runner import lancer_experience
-from rules.base_rules import imitate_best, majority_rule_b, REGLES_A, REGLES_B
-from rules.new_rules import minority_seeker, hysteresis_sticky
+from src.core.runner import lancer_experience
+from src.rules.base_rules import imitate_best, majority_rule_b
+from src.rules.new_rules import minority_seeker, hysteresis_sticky
+from src.rules.registry import REGLES_A, REGLES_B
 
 
 # =============================================================================

@@ -9,7 +9,7 @@ from typing import Any, Optional
 from collections import Counter
 
 # Import Person B's color constants
-from ..core.gains import R, B
+from src.core.gains import R, B
 
 
 # =============================================================================

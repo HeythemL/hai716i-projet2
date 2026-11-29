@@ -22,12 +22,13 @@ from collections import Counter
 sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
 # Person A imports
-from core.pairing import SimulationConfig, run_multiple_seeds
-from rules.base_rules import majority_rule, get_base_rule_a
+from src.core.pairing import SimulationConfig, run_multiple_seeds
+from src.rules.base_rules import majority_rule, get_base_rule_a
 
 # Person B imports
-from core.runner import lancer_experience
-from rules.base_rules import imitate_best, REGLES_A, REGLES_B
+from src.core.runner import lancer_experience
+from src.rules.base_rules import imitate_best
+from src.rules.registry import REGLES_A, REGLES_B
 
 
 # =============================================================================

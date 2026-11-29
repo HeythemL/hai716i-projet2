@@ -398,3 +398,11 @@ def creer_population(N, M=5, regle=None, proportion_têtus=0.0, seed=None):
     """Wrapper pour créer une population (import depuis population.py)."""
     from .population import creer_population as _creer_population
     return _creer_population(N, M, regle, proportion_têtus, seed)
+
+
+# Alias pour compatibilité avec runner.py (Person B API)
+def simulation(agents, max_tours=500, regle=None, seed=None, verbose=False):
+    """
+    Alias pour simulation_b - Lance la simulation complète (Person B API).
+    """
+    return simulation_b(agents, max_tours, regle, seed, verbose)
