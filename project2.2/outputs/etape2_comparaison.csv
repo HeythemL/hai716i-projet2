@@ -1,0 +1,9 @@
+Regle,Etape,Convergence_%,Tours_Moyen,Couleur_R,Couleur_B
+MajorityRule,Etape1,100.0,18.4,16,14
+Hysteresis,Etape1,100.0,18.5,14,16
+ImitateBest,Etape1,100.0,17.3,19,11
+MinoritySeeker,Etape1,0.0,0.0,0,0
+MajorityRule,Etape2,100.0,18.4,16,14
+ImitateBest,Etape2,100.0,17.3,19,11
+Hysteresis,Etape2,100.0,18.5,14,16
+MinoritySeeker,Etape2,0.0,0.0,0,0

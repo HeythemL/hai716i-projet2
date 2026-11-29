@@ -1,0 +1,6 @@
+rule,seed,converged,rounds_to_convergence,winning_color
+majority,42,True,15,1
+majority,43,True,21,0
+majority,44,True,26,0
+majority,45,True,12,0
+majority,46,True,20,1

@@ -1,20 +1,31 @@
 """
 Core pairing and simulation logic for the T-shirt game.
 
-Person A responsibilities:
+Person A responsibilities (0/1 color API):
 - Random pair formation
 - Convergence detection
 - Simulation loop with fixed seeds
+- Stubborn agents & asymmetric gains support
+
+Person B responsibilities (R/B color API):
+- Pair formation for grid/standard agents
+- Simulation loop with history tracking
+- Multi-seed experiments
 """
 
 import numpy as np
+import random
 from typing import List, Tuple, Optional, Callable, Any
 from dataclasses import dataclass, field
 
 
+# =============================================================================
+# PERSON A API (0/1 colors, numpy-based)
+# =============================================================================
+
 @dataclass
 class SimulationConfig:
-    """Configuration for a simulation run."""
+    """Configuration for a simulation run (Person A API)."""
     population_size: int = 100
     memory_length: int = 5
     max_rounds: int = 500
@@ -33,7 +44,7 @@ class SimulationConfig:
 
 @dataclass
 class SimulationResult:
-    """Result of a simulation run."""
+    """Result of a simulation run (Person A API)."""
     converged: bool
     rounds_to_convergence: int
     winning_color: Optional[int]  # 0 or 1, None if not converged
@@ -43,7 +54,7 @@ class SimulationResult:
 
 def random_pairing(agents: List[Any], rng: np.random.Generator) -> List[Tuple[Any, Any]]:
     """
-    Shuffle agents and form random pairs.
+    Shuffle agents and form random pairs (Person A API).
 
     Args:
         agents: List of agent objects
@@ -65,10 +76,10 @@ def random_pairing(agents: List[Any], rng: np.random.Generator) -> List[Tuple[An
 
 def check_convergence(agents: List[Any], threshold: float = 1.0) -> Tuple[bool, Optional[int]]:
     """
-    Check if population has converged to a single color.
+    Check if population has converged to a single color (Person A API).
 
     Args:
-        agents: List of agent objects with 'color' attribute
+        agents: List of agent objects with 'color' attribute (0 or 1)
         threshold: Fraction of agents that must have same color (1.0 = 100%)
 
     Returns:
@@ -101,7 +112,7 @@ def run_simulation(
     gain_matrix: Optional[np.ndarray] = None,
 ) -> SimulationResult:
     """
-    Run the main simulation loop.
+    Run the main simulation loop (Person A API).
 
     Args:
         agents: List of agent objects (must have color, memory, stubborn attributes)
@@ -198,7 +209,7 @@ def _update_memory(
     partner_gain: float,
     memory_length: int,
 ) -> None:
-    """Update agent's memory with latest interaction."""
+    """Update agent's memory with latest interaction (Person A API)."""
     if not hasattr(agent, 'memory'):
         agent.memory = []
 
@@ -222,7 +233,7 @@ def run_multiple_seeds(
     num_seeds: int = 30,
 ) -> List[SimulationResult]:
     """
-    Run simulation with multiple seeds for statistical significance.
+    Run simulation with multiple seeds for statistical significance (Person A API).
 
     Args:
         agent_factory: Function that creates a fresh population of agents
@@ -245,3 +256,145 @@ def run_multiple_seeds(
 
     config.seed = base_seed  # Restore
     return results
+
+
+# =============================================================================
+# PERSON B API (R/B colors, random module based) - for compatibility
+# =============================================================================
+
+# Import Person B's core types
+from .population import Agent, compter_couleurs, est_converge, couleur_gagnante
+from .gains import gain, R, B
+
+
+def former_paires_aleatoires(agents, seed=None):
+    """
+    Forme des paires aléatoires parmi les agents (Person B API).
+
+    Args:
+        agents: Liste des agents
+        seed: Graine pour reproductibilité
+
+    Returns:
+        Liste de tuples (agent_i, agent_j)
+    """
+    if seed is not None:
+        random.seed(seed)
+
+    indices = list(range(len(agents)))
+    random.shuffle(indices)
+
+    paires = []
+    for i in range(0, len(indices), 2):
+        if i + 1 < len(indices):
+            paires.append((agents[indices[i]], agents[indices[i + 1]]))
+
+    return paires
+
+
+def simulation_b(agents, max_tours=500, regle=None, seed=None, verbose=False):
+    """
+    Lance la simulation complète jusqu'à convergence ou max_tours (Person B API).
+
+    Args:
+        agents: Liste d'agents initialisés
+        max_tours: Nombre maximum de tours
+        regle: Fonction de règle de mise à jour (si None, utilise agent.regle)
+        seed: Graine aléatoire
+        verbose: Afficher les détails
+
+    Returns:
+        dict avec résultats : {'converge': bool, 'tours': int, 'couleur_finale': str, 'historique': list}
+    """
+    if seed is not None:
+        random.seed(seed)
+
+    # Assigner la règle à tous les agents si fournie
+    if regle is not None:
+        for agent in agents:
+            agent.regle = regle
+
+    historique = []
+
+    for tour in range(max_tours):
+        # Former paires aléatoires
+        paires = former_paires_aleatoires(agents, seed=seed + tour * 1000 if seed else None)
+
+        # Jouer le tour
+        for agent_i, agent_j in paires:
+            # Observation
+            agent_i.observer(agent_j.couleur)
+            agent_j.observer(agent_i.couleur)
+
+        # Mise à jour simultanée
+        nouvelles_couleurs = {}
+        for agent in agents:
+            nouvelles_couleurs[id(agent)] = agent.mettre_a_jour(tour)
+        for agent in agents:
+            agent.couleur = nouvelles_couleurs[id(agent)]
+
+        # Enregistrer l'état
+        comptage = compter_couleurs(agents)
+        historique.append({
+            'tour': tour,
+            'R': comptage[R],
+            'B': comptage[B],
+            'converge': est_converge(agents)
+        })
+
+        if verbose:
+            print(f"Tour {tour}: R={comptage[R]}, B={comptage[B]}")
+
+        # Vérifier convergence
+        if est_converge(agents):
+            if verbose:
+                print(f"Convergence au tour {tour} ! Couleur : {couleur_gagnante(agents)}")
+            return {
+                'converge': True,
+                'tours': tour + 1,
+                'couleur_finale': couleur_gagnante(agents),
+                'historique': historique
+            }
+
+    # Pas de convergence
+    if verbose:
+        print(f"Pas de convergence après {max_tours} tours")
+    return {
+        'converge': False,
+        'tours': max_tours,
+        'couleur_finale': couleur_gagnante(agents),
+        'historique': historique
+    }
+
+
+def simulation_multiples_graines(N, M, regle, nb_graines=30, max_tours=500, proportion_têtus=0.0):
+    """
+    Lance plusieurs simulations avec différentes graines pour statistiques (Person B API).
+
+    Args:
+        N: Taille population
+        M: Longueur mémoire
+        regle: Fonction de règle
+        nb_graines: Nombre de graines à tester
+        max_tours: Tours max par simulation
+        proportion_têtus: Proportion d'agents têtus
+
+    Returns:
+        Liste de résultats par graine
+    """
+    resultats = []
+
+    for g in range(nb_graines):
+        seed = 42 + g * 100  # Graines déterministes
+        agents = creer_population(N, M, regle, proportion_têtus, seed=seed)
+        resultat = simulation_b(agents, max_tours=max_tours, seed=seed)
+        resultat['seed'] = seed
+        resultats.append(resultat)
+
+    return resultats
+
+
+def creer_population(N, M=5, regle=None, proportion_têtus=0.0, seed=None):
+    """Wrapper pour créer une population (import depuis population.py)."""
+    from .population import creer_population as _creer_population
+    return _creer_population(N, M, regle, proportion_têtus, seed)

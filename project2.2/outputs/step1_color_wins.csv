@@ -1,0 +1,6 @@
+rule,seed,winning_color
+majority,42,1
+majority,43,0
+majority,44,0
+majority,45,0
+majority,46,1
