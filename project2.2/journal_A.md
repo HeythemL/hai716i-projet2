@@ -1,10 +1,10 @@
 # Journal de bord — Personne A
 ## Projet 2.2 : Jeu du T-shirt (Coordination Game)
 
-**Auteur** : Personne A  
+**Auteur** : Heythem LAOUICI  
 **Date** : 29 novembre 2026  
 **Dépôt** : `project2.2/`  
-**Branche Git** : `feat/a-*` → `main` (merge final)
+**Branche Git** : `heythem` → `main` (merge final)
 
 ---
 
@@ -275,4 +275,4 @@ python experiments/step3b_asymmetric.py --gain-ratio 2.0 --seeds 30 --seed 42
 
 ---
 
-*Journal généré le 29/11/2026 — Personne A*
+*Journal généré le 29/11/2026 — Heythem LAOUICI*
